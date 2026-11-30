@@ -3,8 +3,89 @@
 import { prisma } from "../prisma";
 import { getCurrentBarber } from "../get-session";
 import { revalidatePath } from "next/cache";
+import { authAdmin } from "../auth-admin";
 
+function validateBarberInput(
+    name: string,
+    email: string,
+    password: string,
+) {
+    const cleanName = name.trim();
+    const cleanEmail = email.trim().toLowerCase();
 
+    if (!cleanName) {
+        return { ok: false as const, error: "Name is required." };
+    }
+    if (!cleanEmail) {
+        return { ok: false as const, error: "Email is required." };
+    }
+    if (password.length < 8) {
+        return { ok: false as const, error: "Password must be at least 8 characters." };
+    }
+
+    return {
+        ok: true as const,
+        data: {
+            name: cleanName,
+            email: cleanEmail,
+            password,
+        },
+    };
+}
+
+export async function createBarber(name: string, email: string, password: string) {
+    const current = await getCurrentBarber();
+
+    if(!current) {
+        return { ok: false, error: "Invalid barber."};
+    }
+    if(current.role !== "OWNER") {
+        return { ok: false, error: "Not allowed."};
+    }
+
+    const parsed = validateBarberInput(name, email, password);
+    if(!parsed.ok) return parsed;
+
+    let userId: string;
+
+    try {
+        const existingUser = await prisma.user.findUnique({
+        where: { email: parsed.data.email },
+        });
+
+        if(existingUser) {
+        return { ok: false, error: "User email already exists."};
+        }
+
+        const result = await authAdmin.api.signUpEmail({
+            body: parsed.data ,
+        });
+        userId = result.user.id;
+    } catch (error) {
+        console.error(error);
+        return { ok: false, error: "Could not create account."};
+    }
+
+    try {
+
+        await prisma.barber.create({
+            data: {
+                name: parsed.data.name, 
+                userId,
+                role: "BARBER",
+            },
+        });
+    } catch(error) {
+        console.error(error);
+        await prisma.user.delete({
+        where: { id: userId },
+        });
+        return { ok: false, error: "Could not create barber." };
+    }
+
+    revalidatePath("/admin", "layout");
+    return { ok: true };
+}
 
 export async function setBarberActive(barberId: number, active: boolean){
     const current = await getCurrentBarber();
