@@ -4,6 +4,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentBarber } from "@/lib/get-session";
 import { getAllBarbers } from "@/lib/queries/barbers";
+import ToggleBarberActive from "@/components/admin/ToggleBarberActive";
+import DeleteBarber from "@/components/admin/DeleteBarber";
 
  async function BarbersContent() {
     const current = await getCurrentBarber();
@@ -13,11 +15,16 @@ import { getAllBarbers } from "@/lib/queries/barbers";
 
     const barbers = await getAllBarbers();
 
+    const staff = barbers.filter((b) => (b.role !== "OWNER"));
+
     return (
         <ul>
-            {barbers.map((b) => (
-                <li key={b.id}>
+            {staff.map((b) => (
+                <li key={b.id} className="flex gap-4">
                     <Link href={`/admin/barbers/${b.id}/bookings`}>{b.name}</Link>
+                    <span>{b.active ? "Active" : "Inactive"}</span>
+                    <ToggleBarberActive barberId={b.id} active={b.active}/>
+                    {!b.active && <DeleteBarber barberId={b.id} />}
                 </li>
             ))}
         </ul>

@@ -2,6 +2,9 @@ import BookingsView from "@/components/admin/BookingsView";
 import { redirect } from "next/navigation";
 import { getCurrentBarber } from "@/lib/get-session";
 import { resolveDay } from "@/lib/day";
+import { Suspense } from "react";
+
+export const instant = false;
 
 export default async function StaffContent({
     searchParams,
@@ -13,5 +16,9 @@ export default async function StaffContent({
 
     const { date } = await searchParams;
 
-    return <BookingsView barberId={current.id} day={resolveDay(date)} />;
+    return ( 
+        <Suspense fallback={<p>Loading</p>}>
+            <BookingsView barberId={current.id} day={resolveDay(date)} />
+        </Suspense>
+    );
 }

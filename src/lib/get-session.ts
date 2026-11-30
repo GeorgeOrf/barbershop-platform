@@ -1,9 +1,10 @@
-"use server"
+
 import { headers } from "next/headers"
 import { auth } from "./auth"
 import { prisma } from "./prisma";
 
 export async function getCurrentBarber() {
+
     const session = await auth.api.getSession({ headers: await headers()});
 
     if(!session){

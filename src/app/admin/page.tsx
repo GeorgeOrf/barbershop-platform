@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getCurrentBarber } from "@/lib/get-session";
 
+export const instant = false
+
 async function AdminContent() {
     const barber = await getCurrentBarber();
 

@@ -1,0 +1,83 @@
+"use server"
+
+import { prisma } from "../prisma";
+import { getCurrentBarber } from "../get-session";
+import { revalidatePath } from "next/cache";
+
+
+
+export async function setBarberActive(barberId: number, active: boolean){
+    const current = await getCurrentBarber();
+
+    if(!current) {
+        return { ok: false, error: "Invalid barber."};
+    }
+    if(current.role !== "OWNER") {
+        return { ok: false, error: "Not allowed."};
+    }
+    if(!Number.isInteger(barberId)|| typeof active !== "boolean") {
+        return { ok: false, error: "Invalid request."};
+    }
+
+    const selectedBarber = await prisma.barber.findUnique({
+        where: { id: barberId},
+        select: { role: true, },
+    });
+    if(!selectedBarber) {
+        return { ok: false, error: "Invalid barber."};
+    }
+    if(selectedBarber.role === "OWNER"){
+        return { ok: false, error: "Can't deactivate the owner."};
+    }
+
+    try {
+        await prisma.barber.update({
+            where: { id: barberId },
+            data: { active },
+        });
+    } catch (error) {
+        console.error(error);
+        return { ok: false, error: "Could not update the barber."};
+    }
+
+    revalidatePath("/admin", "layout");
+    return { ok: true };
+}
+
+export async function deleteBarber(barberId: number) {
+    const current = await getCurrentBarber();
+
+    if(!current) {
+        return { ok: false, error: "Invalid barber."};
+    }
+    if(current.role !== "OWNER") {
+        return { ok: false, error: "Not allowed."};
+    }
+    if(!Number.isInteger(barberId)) {
+        return { ok: false, error: "Invalid request."};
+    }
+
+    try {
+        await prisma.barber.delete({
+            where: { id: barberId, active: false}
+        });
+    } catch (error) {
+        const code = (error as { code?: string }).code;
+
+        if(code === "P2003") {
+            return {
+                ok: false,
+                error: "This barber has bookings and can't be deleted. Keep them deactivated instead.",
+            };
+        }
+        if(code === "P2025") {
+            return { ok: false, error: "Barber not found, or they're still active."};
+        }
+
+        console.error(error);
+        return { ok: false, error: "Could not delete barber."};
+    }
+
+    revalidatePath("/admin", "layout");
+    return { ok: true };
+}
