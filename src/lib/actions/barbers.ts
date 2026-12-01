@@ -139,25 +139,48 @@ export async function deleteBarber(barberId: number) {
     }
 
     try {
-        await prisma.barber.delete({
-            where: { id: barberId, active: false}
-        });
-    } catch (error) {
-        const code = (error as { code?: string }).code;
+    const target = await prisma.barber.findUnique({
+        where: { id: barberId },
+        select: { role: true, active: true, userId: true },
+    });
 
-        if(code === "P2003") {
-            return {
-                ok: false,
-                error: "This barber has bookings and can't be deleted. Keep them deactivated instead.",
-            };
-        }
-        if(code === "P2025") {
-            return { ok: false, error: "Barber not found, or they're still active."};
-        }
-
-        console.error(error);
-        return { ok: false, error: "Could not delete barber."};
+    if (!target) {
+        return { ok: false, error: "Barber not found." };
     }
+    if (target.role === "OWNER") {
+        return { ok: false, error: "Can't delete the owner." };
+    }
+    if (target.active) {
+        return { ok: false, error: "Deactivate the barber first." };
+    }
+
+    await prisma.$transaction(async (tx) => {
+        await tx.barber.delete({
+            where: { id: barberId, active: false },
+        });
+
+        if (target.userId) {
+            await tx.user.delete({
+                where: { id: target.userId },
+            });
+        }
+    });
+} catch (error) {
+    const code = (error as { code?: string }).code;
+
+    if (code === "P2003") {
+        return {
+            ok: false,
+            error: "This barber has linked records and can't be deleted. Keep them deactivated instead.",
+        };
+    }
+    if (code === "P2025") {
+        return { ok: false, error: "Barber not found, or they're still active." };
+    }
+
+    console.error(error);
+    return { ok: false, error: "Could not delete barber." };
+}
 
     revalidatePath("/admin", "layout");
     return { ok: true };

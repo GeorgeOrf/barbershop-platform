@@ -19,6 +19,7 @@ async function AuthGate({ children }: { children: React.ReactNode }) {
                         <Link href="/admin/barbers">Barbers</Link>
                         <Link href="/admin/services">Services</Link>
                         <Link href="/admin/schedule">Schedule</Link>
+                        <Link href="/admin/barbers/new">Create barber</Link>
                     </div>
                 )}{" "}
                 <div className="flex gap-6">

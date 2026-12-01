@@ -13,8 +13,10 @@ export async function getCurrentBarber() {
 
     const barber = await prisma.barber.findUnique({
         where: { userId: session.user.id },
-        select: { id: true, name: true, role: true },
+        select: { id: true, name: true, role: true, active: true },
     });
+
+    if (!barber?.active) return null;
 
     return barber;
 
