@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getCurrentBarber } from "@/lib/get-session";
 import Link from "next/link";
 import SignOutButton from "./sign-out-button";
+import OwnerMenu from "./OwnerMenu";
 
 async function AuthGate({ children }: { children: React.ReactNode }) {
     const barber = await getCurrentBarber();
@@ -11,24 +12,37 @@ async function AuthGate({ children }: { children: React.ReactNode }) {
         redirect("/login");
     }
 
-     return (
+    return (
         <>
-            <nav>
-                {barber.role === "OWNER" && (
-                    <div className="flex gap-6">
-                        <Link href="/admin/barbers">Barbers</Link>
-                        <Link href="/admin/services">Services</Link>
-                        <Link href="/admin/schedule">Schedule</Link>
-                        <Link href="/admin/barbers/new">Create barber</Link>
+            <nav className="sticky top-0 z-40 border-b border-white/15 bg-black text-white">
+                <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
+                    <span className="truncate font-bold uppercase tracking-widest">
+                        {barber.name}
+                    </span>
+
+                    <div className="flex items-center gap-2">
+                        <Link
+                            href="/admin/staff"
+                            className="px-2 py-2 text-sm hover:underline"
+                        >
+                            My bookings
+                        </Link>
+
+                        <Link
+                            href="/admin/bookings/new"
+                            className="bg-white px-3 py-2 text-sm font-semibold text-black hover:bg-white/80"
+                        >
+                            <span className="sm:hidden">+ Book</span>
+                            <span className="hidden sm:inline">Create booking</span>
+                        </Link>
+
+                        {barber.role === "OWNER" && <OwnerMenu />}
+                        <SignOutButton />
                     </div>
-                )}{" "}
-                <div className="flex gap-6">
-                    <Link href="/admin/staff">My bookings</Link>{" "}
-                    <span>{barber.name}</span> <SignOutButton />
-                    <Link href="/admin/bookings/new">Create new booking</Link>
                 </div>
             </nav>
-            {children}
+
+            <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
         </>
     );
 }

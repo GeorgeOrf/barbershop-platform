@@ -11,18 +11,17 @@ type Service = Awaited<ReturnType<typeof fetchAllServices>>[number];
 
 function ServicesRow({ service }: { service: Service }) {
     return (
-        <li className="flex gap-4">
-            <div className="flex gap-4">
-                <EditServiceForm
+        <li className="space-y-3 rounded-lg border border-white/25 bg-white/5 p-4">
+            <EditServiceForm
                 service={{
-                id: service.id,
-                name: service.name,
-                description: service.description,
-                price: Number(service.price),
-                durationMin: service.durationMin,
+                    id: service.id,
+                    name: service.name,
+                    description: service.description,
+                    price: Number(service.price),
+                    durationMin: service.durationMin,
                 }}
-                />
-                <span>{service.active ? "Active" : "Inactive"}</span>
+            />
+            <div className="flex flex-wrap gap-2">
                 <ToggleServiceActive serviceId={service.id} active={service.active} />
                 {!service.active && <DeleteService serviceId={service.id} />}
             </div>
@@ -42,29 +41,44 @@ async function ServicesContent() {
     const inactiveServices = services.filter((s) => !s.active);
 
     return (
-        <>
-            <Link href="/admin/services/new">Add service</Link>
-            <div>
-                <section>
-                    <h2>Active Services</h2>
-                    <ul>
-                        {activeServices.map((s) => (
-                                <ServicesRow key={s.id} service={s} />
-                        ))}
-                    </ul>
-                </section>
+    <div className="space-y-10">
+        <div className="flex items-center justify-between gap-3">
+            <h1 className="text-2xl font-bold uppercase tracking-widest">Services</h1>
+            <Link
+                href="/admin/services/new"
+                className="rounded-md bg-white px-4 py-2 text-sm font-semibold text-black hover:bg-white/80"
+            >
+                + Add service
+            </Link>
+        </div>
 
-                <section>
-                    <h2>Inactive Services</h2>
-                    <ul>
-                        {inactiveServices.map((s) => (
-                                <ServicesRow key={s.id} service={s} />
-                        ))}
-                    </ul>
-                </section>
-            </div>
-        </>
-    );
+        <section className="space-y-3">
+            <h2 className="text-sm font-semibold uppercase tracking-widest text-white/60">
+                Active services
+            </h2>
+            <ul className="space-y-2">
+                {activeServices.map((s) => (
+                    <ServicesRow key={s.id} service={s} />
+                ))}
+            </ul>
+        </section>
+
+        <section className="space-y-3">
+            <h2 className="text-sm font-semibold uppercase tracking-widest text-white/60">
+                Inactive services
+            </h2>
+            {inactiveServices.length === 0 ? (
+                <p className="text-sm text-white/50">No inactive services.</p>
+            ) : (
+                <ul className="space-y-2">
+                    {inactiveServices.map((s) => (
+                        <ServicesRow key={s.id} service={s} />
+                    ))}
+                </ul>
+            )}
+        </section>
+    </div>
+);
 }
 
 export default function ServicesPage() {

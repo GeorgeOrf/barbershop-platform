@@ -9,7 +9,12 @@ async function NewBarberContent() {
     if(!current) redirect("/login");
     if(current.role !== "OWNER") redirect("/admin");
 
-    return <CreateBarberForm />;
+   return (
+    <div className="mx-auto max-w-md space-y-6 rounded-lg border border-white/25 bg-white/5 p-6">
+        <h1 className="text-2xl font-bold uppercase tracking-widest">New barber</h1>
+        <CreateBarberForm />
+    </div>
+    );
 }
 
 export default function CreateBarbers() {

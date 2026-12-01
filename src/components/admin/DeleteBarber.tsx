@@ -5,7 +5,7 @@ import { deleteBarber } from "@/lib/actions/barbers"
 
 export default function DeleteBarber({
     barberId,
-} : {
+}: {
     barberId: number;
 }) {
     const [pending, setPending] = useState(false);
@@ -17,19 +17,24 @@ export default function DeleteBarber({
 
         const result = await deleteBarber(barberId);
 
-        setPending(true);
+        setPending(false);
 
-        if(!result.ok) {
+        if (!result.ok) {
             setError(result.error ?? "Something went wrong.");
         }
     }
 
     return (
-        <>
-            <button type="button" onClick={handleClick} disabled={pending}>
+        <div className="flex flex-col items-start gap-1">
+            <button
+                type="button"
+                onClick={handleClick}
+                disabled={pending}
+                className="rounded-md border border-red-500/60 px-3 py-2 text-sm font-medium text-red-400 transition hover:bg-red-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+            >
                 {pending ? "Deleting..." : "Delete"}
             </button>
-            {error && <span>{error}</span>}
-        </>
-    )
+            {error && <span className="max-w-xs text-xs text-red-400">{error}</span>}
+        </div>
+    );
 }

@@ -16,9 +16,12 @@ export default async function StaffContent({
 
     const { date } = await searchParams;
 
-    return ( 
+    return (
+    <div className="space-y-6">
+        <h1 className="text-2xl font-bold uppercase tracking-widest">My bookings</h1>
         <Suspense fallback={<p>Loading</p>}>
             <BookingsView barberId={current.id} day={resolveDay(date)} />
         </Suspense>
+    </div>
     );
 }

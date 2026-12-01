@@ -12,7 +12,12 @@ async function NewClosedDaysContent() {
 
     const barbers = await getAllBarbers();
 
-    return <CreateClosedDayForm barbers={barbers} />;
+    return (
+    <div className="mx-auto max-w-md space-y-6 rounded-lg border border-white/25 bg-white/5 p-6">
+        <h1 className="text-2xl font-bold uppercase tracking-widest">Close day</h1>
+        <CreateClosedDayForm barbers={barbers} />
+    </div>
+    );
 }
 
 export default function NewServicePage() {

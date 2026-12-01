@@ -12,5 +12,13 @@ export default function SignOutButton() {
         router.refresh();
     }
 
-    return <button onClick={handleSignOut}>Sign out</button>;
+    return (
+        <button
+            type="button"
+            onClick={handleSignOut}
+            className="rounded-md border border-white/30 px-3 py-2 text-sm text-white/80 transition hover:bg-white hover:text-black"
+        >
+            Sign out
+        </button>
+    );
 }
