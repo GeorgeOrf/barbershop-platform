@@ -1,13 +1,90 @@
+import Image from "next/image";
 
+// Replace these with your values from shop.config.ts
+const shop = {
+  name: "Barberholic",
+  tagline: "Κούρεμα με στυλ και χαρακτήρα.",
+  phone: "2312 955 747",
+  email: "barberholic.2025@gmail.com",
+  address: "Κασσάνδρου 107, Θεσσαλονίκη",
+  instagram: "https://instagram.com/",
+  facebook: "https://facebook.com/",
+};
 
-export default function Footer() {
+const developer = { name: "GEO", url: "https://orfanidiswebdev.gr" };
+
+async function getYear() {
+  "use cache"; 
+  return new Date().getFullYear();
+}
+
+export default async function Footer() {
+  const year = await getYear();
+
   return (
-    <>
-    <footer className="bottom-0 z-50 border-t border-white/10 bg-background flex justify-center">
-    <div className="w-[90%] flex justify-center pt-10">
-      <h1 className="text-4xl">This is the footer</h1>
-    </div>
+    <footer className="relative isolate overflow-hidden bg-black text-white">
+      <Image src="/footer.jpg" alt="" fill sizes="100vw" className="-z-10 object-cover" />
+      <div className="absolute inset-0 -z-10 bg-black/75" />
+
+      <div className="mx-auto flex max-w-6xl flex-col items-center gap-10 px-6 py-16 text-center sm:py-24">
+        <div>
+          <h2 className="text-[clamp(2.5rem,10vw,6rem)] font-black uppercase leading-none">
+            {shop.name}
+          </h2>
+          <p className="mt-4 text-lg text-white/80">{shop.tagline}</p>
+        </div>
+
+        <address className="flex flex-col gap-3 text-lg font-bold not-italic sm:flex-row sm:gap-10">
+          <a href={`tel:${shop.phone.replaceAll(" ", "")}`} className="hover:underline">
+            {shop.phone}
+          </a>
+          <a href={`mailto:${shop.email}`} className="break-all hover:underline">
+            {shop.email}
+          </a>
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.address)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hover:underline"
+          >
+            {shop.address}
+          </a>
+        </address>
+
+        <div className="flex flex-wrap justify-center gap-4">
+          {[
+            { label: "Instagram", href: shop.instagram },
+            { label: "Facebook", href: shop.facebook },
+          ].map((social) => (
+            <a
+              key={social.label}
+              href={social.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="border-2 border-white px-6 py-3 font-bold uppercase transition-colors hover:bg-white hover:text-black"
+            >
+              {social.label}
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div className="flex flex-col items-center gap-2 border-t border-white/20 px-6 py-5 text-sm text-white/70 sm:flex-row sm:justify-between">
+        <p>
+          © {year} {shop.name}. Με επιφύλαξη παντός δικαιώματος.
+        </p>
+        <p>
+          Developed by:{" "}
+          <a
+            href={developer.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold text-white hover:underline"
+          >
+            {developer.name}
+          </a>
+        </p>
+      </div>
     </footer>
-    </>
-  )
+  );
 }

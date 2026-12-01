@@ -6,7 +6,10 @@ import Hero from "@/components/Hero";
 import Services from "@/components/Services";
 import Barbers from "@/components/Barbers";
 import Hours from "@/components/Hours";
-import Footer from "@/components/Footer";
+import Tagline from "@/components/Tagline";
+import AboutUs from "@/components/AboutUs";
+import BookButton from "@/components/BookButton";
+import Reveal from "@/components/Reveal";
 
 export default function Home() {
   return (
@@ -16,11 +19,16 @@ export default function Home() {
         </Suspense>
         <Navbar />
         <Hero/>
+        <Tagline/>
 
         <section id="services">
           <Suspense fallback={<p>Loading Services...</p>}>
           <Services/>
           </Suspense>
+        </section>
+
+        <section id="about">
+          <AboutUs/>
         </section>
         
         <section id="barbers">
@@ -35,7 +43,9 @@ export default function Home() {
           </Suspense>
         </section>
 
-        <Footer/>
+        <section className="mx-auto flex mb-10 -mt-16 max-w-6xl flex-col justify-center items-center px-6">
+          <Reveal className="mt-10"><BookButton/></Reveal>
+        </section>
 
     </>
   );

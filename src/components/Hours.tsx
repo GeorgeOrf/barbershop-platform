@@ -1,4 +1,6 @@
 import { fetchHours } from "@/lib/queries/hours";
+import BookButton from "./BookButton";
+import Reveal from "./Reveal";
 
   const dayNames = [
   "Δευτέρα",
@@ -17,12 +19,11 @@ export default async function Hours() {
   return (
     <div className="mx-auto max-w-3xl px-6 py-20 text-white">
       <div className="text-center">
-        <p className="text-xs uppercase tracking-[0.3em] text-white/50">
-          Visit us
-        </p>
-        <h2 className="mt-3 text-3xl font-bold">
-          Ωράριο Λειτουργίας
-        </h2>
+        <Reveal>
+          <h2 className="mt-3 text-3xl font-bold">
+            ΩΡΑΡΙΟ ΛΕΙΤΟΥΡΓΙΑΣ
+          </h2>
+        </Reveal>
       </div>
 
       <div className="mt-10 overflow-hidden rounded-xl border border-white/15 bg-black">
@@ -53,8 +54,7 @@ export default async function Hours() {
                 </tr>
               ))}
           </tbody>
-        </table>
-          
+        </table>  
       </div>
     </div>
   );

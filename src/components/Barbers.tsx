@@ -1,21 +1,23 @@
 import { fetchBarbers } from "@/lib/queries/barbers";
+import Image from "next/image";
+import Reveal from "./Reveal";
 
 export default async function Barbers() {
 
   const barbers = await fetchBarbers();
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-20">
-      <h2 className="text-2xl font-bold">Οι barbers μας</h2>
+    <div className="mx-auto max-w-6xl px-6 py-20 text-center">
+      <Reveal><h2 className="text-2xl font-bold">ΟΙ BARBERS ΜΑΣ</h2></Reveal>
       <div className="mt-10 grid gap-6 md:grid-cols-2">
         {barbers.map((barber) => (
-          <div
+          <Reveal
             key={barber.id}
-            className="rounded-lg border border-white/10 p-8 transition hover:border-primary"
+            className="rounded-lg border border-white/20 p-8 transition hover:border-primary"
           >
             <div className="flex flex-col justify-between px-20 gap-6 items-center">
               {barber.photo ? (
-                <img 
+                <Image
                 src={barber.photo}
                 alt={barber.name}
                 className="mx-auto h-40 w-40 rounded-full object-cover"/>
@@ -26,7 +28,7 @@ export default async function Barbers() {
               <h3 className="text-2xl font-semibold">{barber.name}</h3>
               <p className="text-white/60">{barber.role}</p>
             </div>
-          </div>
+          </Reveal>
         ))}
         </div>
     </div>
