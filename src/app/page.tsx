@@ -10,6 +10,7 @@ import Tagline from "@/components/Tagline";
 import AboutUs from "@/components/AboutUs";
 import BookButton from "@/components/BookButton";
 import Reveal from "@/components/Reveal";
+import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
@@ -47,6 +48,7 @@ export default function Home() {
           <Reveal className="mt-10"><BookButton/></Reveal>
         </section>
 
+        <Footer />
     </>
   );
 }

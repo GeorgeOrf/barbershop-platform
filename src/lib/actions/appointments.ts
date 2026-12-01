@@ -3,6 +3,7 @@ import { getCurrentBarber } from "../get-session"
 import { prisma } from "../prisma"
 import { revalidatePath } from "next/cache"
 import { createBooking } from "./booking"
+import isCompleted from "../appointment-status"
 
 export async function cancelAppointment(appointmentId: number) {
 
@@ -17,7 +18,7 @@ export async function cancelAppointment(appointmentId: number) {
 
     const appointment = await prisma.appointment.findUnique({
         where: { id: appointmentId },
-        select: { id: true, barberId: true, status: true, },
+        select: { id: true, barberId: true, status: true, durationMin: true, date: true},
     });
 
     if(!appointment){
@@ -26,6 +27,10 @@ export async function cancelAppointment(appointmentId: number) {
 
     if(appointment.barberId !== currentBarber.id && currentBarber.role !== "OWNER"){
         return {ok: false, error: "Not allowed."}
+    }
+
+    if(isCompleted(appointment)) {
+        return {ok: false, error: "Appointment is completed"};
     }
 
     if(appointment.status === "CANCELLED"){

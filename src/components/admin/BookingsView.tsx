@@ -1,6 +1,7 @@
 import { getBarbersDayBooking } from "@/lib/queries/appointments";
 import DatePicker from "./DatePicker";
 import CancelButton from "./CancelAppointment";
+import isCompleted from "@/lib/appointment-status";
 
 const TZ = "Europe/Athens";
 
@@ -21,7 +22,7 @@ export default async function BookingsView({
             ) : (
                 <ul>
                     {bookings.map((b) => (
-                        <li key={b.id}>
+                        <li key={b.id} className="flex gap-4">
                             {b.date.toLocaleTimeString("el-GR", {
                                 timeZone: TZ,
                                 hour: "2-digit",
@@ -30,7 +31,11 @@ export default async function BookingsView({
                             - {b.customer.name} ({b.customer.phone}) -{" "}
                             {b.service.name}, {b.durationMin} min,{" "}
                             {Number(b.price)}€
-                            <CancelButton appointmentId={b.id}/>
+                            {isCompleted(b) ? (
+                                <span>Completed</span>
+                            ) : (
+                                <CancelButton appointmentId={b.id}/>
+                            )}
                         </li>
                     ))}
                 </ul>
