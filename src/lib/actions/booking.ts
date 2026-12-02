@@ -3,15 +3,20 @@
 import { prisma } from "../prisma";
 import { fromZonedTime } from "date-fns-tz";
 import { getAvailableSlots } from "@/lib/queries/availability";
+import { validateBooking } from "../booking-rules";
 
-export async function createBooking(serviceId: number, barberId: number, date: string, timeSlot: string, name: string, phone: string, email?: string) {
+export async function createBooking(serviceId: number, barberId: number, date: string, timeSlot: string, name: string, phone: string, email?: string, honeyPot?: string) {
 
-  const customerName = name.trim();
-  const customerPhone = phone
-  .trim()
-  .replace(/[\s-]/g, "")
-  .replace(/^(\+30|0030)/, "");
-  const customerEmail = email?.trim() || null;
+  if(honeyPot && honeyPot.trim() !== "") {
+    return { success: false as const, error: "Invalid submission" };
+  }
+
+  const check = await validateBooking({ serviceId, barberId, date, timeSlot, name, phone, email });
+  if (!check.ok) {
+    return { success: false as const, error: check.error };
+  }
+
+  const { name: customerName, phone: customerPhone, email: customerEmail, service } = check.data;
 
   const MAX_DAYS_AHEAD = 30;
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Athens" });
@@ -41,15 +46,6 @@ export async function createBooking(serviceId: number, barberId: number, date: s
 
   if (date > maxDate) {
     return { success: false as const, error: "You can book only a month in advance!"};
-  }
-
-  const service = await prisma.service.findUnique({
-    where: { id: serviceId, active: true },
-    select: { price: true, durationMin: true}
-  });
-
-  if(!service) {
-    return { success: false as const, error: "Service not found"};
   }
 
   const barber = await prisma.barber.findFirst({

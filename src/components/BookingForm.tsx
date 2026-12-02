@@ -175,12 +175,13 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
         const name = String(formData.get("name"));
         const email = String(formData.get("email"));
         const phone = String(formData.get("phone"));
+        const honeyPot = String(formData.get("website") ?? "");
 
         setMessage("");
         setIsSubmitting(true);
 
         try {
-            const result = await submitAction(serviceId, barberId, date, timeSlot, name, phone, email);
+            const result = await submitAction(serviceId, barberId, date, timeSlot, name, phone, email, honeyPot);
             if (result.success) {
                 setMessageOk(true);
                 setMessage("Booking confirmed! See you soon.");
@@ -389,6 +390,10 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
                                 Email <span className="font-normal text-neutral-500">(Προαιρετικό)</span>
                             </label>
                             <input id="email" type="email" name="email" placeholder="you@example.com" className={inputClass} />
+                        </div>
+                        <div aria-hidden="true" className="absolute -left-[9999px]">
+                            <label htmlFor="website">Website</label>
+                            <input type="text" id="website" name="website" tabIndex={-1} autoComplete="off" />
                         </div>
                     </div>
                 </Step>

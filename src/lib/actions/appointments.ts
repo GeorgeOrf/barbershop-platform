@@ -4,6 +4,8 @@ import { prisma } from "../prisma"
 import { revalidatePath } from "next/cache"
 import { createBooking } from "./booking"
 import isCompleted from "../appointment-status"
+import { validateBooking } from "../booking-rules"
+import { saveBooking } from "../booking-save"
 
 export async function cancelAppointment(appointmentId: number) {
 
@@ -46,23 +48,26 @@ export async function cancelAppointment(appointmentId: number) {
     return {ok: true};
 }
 
-export async function createBookingAsStaff(serviceId: number, barberId: number, date: string, timeSlot: string, name: string, phone: string, email?: string) {
-    if(!Number.isInteger(barberId)){
-        return {success: false as const, error: "Invalid barber."}
-    }
+export async function createBookingAsStaff(serviceId: number, barberId: number, date: string, timeSlot: string, name: string, phone: string, email?: string, _honeyPot?: string) {
 
     const currentBarber = await getCurrentBarber();
-
-    if(!currentBarber) {
-        return {success: false as const, error: "Couldn't find barber."}
+    if (!currentBarber) {
+        return { success: false as const, error: "Not logged in." };
     }
 
-    const booking = await createBooking(serviceId, barberId, date, timeSlot, name, phone, email);
-    
-    if(booking.success) {
+    const check = await validateBooking(
+        { serviceId, barberId, date, timeSlot, name, phone, email },
+        { isStaff: true },
+    );
+    if (!check.ok) {
+        return { success: false as const, error: check.error };
+    }
+
+    const booking = await saveBooking({ barberId, date, timeSlot, data: check.data });
+
+    if (booking.success) {
         revalidatePath("/admin", "layout");
     }
 
     return booking;
-
 }
