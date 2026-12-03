@@ -6,7 +6,7 @@ import { getBarbersAppointments } from "./appointments";
 
   const BUFFER_MINUTES = 30;
 
-export async function getAvailableSlots(barberId: number, day: string) {
+export async function getAvailableSlots(barberId: number, day: string, durationMin: number) {
   const jsDay = new Date(`${day}T12:00:00Z`).getUTCDay();
   const dayOfWeek = jsDay === 0 ? 7 : jsDay;
 
@@ -44,9 +44,8 @@ export async function getAvailableSlots(barberId: number, day: string) {
   const slots = generateSlots(openingHours.open, openingHours.close);
 
   const appointments = await getBarbersAppointments(barberId, day);
-  const takenDates = appointments.map((appointment) => appointment.date);
   
-  const freeSlots = filterFreeSlots(slots, takenDates);
+  const freeSlots = filterFreeSlots(slots, appointments, durationMin, openingHours.close);
 
   if(day !== today) {
     return freeSlots;

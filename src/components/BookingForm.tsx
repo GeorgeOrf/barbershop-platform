@@ -32,6 +32,7 @@ type BookingFormProps = {
     barbers: Barber[];
     closedWeekdays: number[];
     closedDays : ClosedDay[];
+    serviceId?: number;
     submitAction?: typeof createBooking;
 };
 
@@ -114,8 +115,8 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
     useEffect(() => {
         if (barberId === 0 || !date) return;
         const key = `${barberId}|${date}`;
-        fetchFreeSlots(barberId, date).then((slots) => setSlotsResult({ key, slots }));
-    }, [barberId, date]);
+        fetchFreeSlots(barberId, date, serviceId).then((slots) => setSlotsResult({ key, slots }));
+    }, [barberId, date, serviceId]);
 
     function isDayClosed(day: string, forBarberId: number) {
         return closedDays.some(
@@ -196,7 +197,7 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
                 setMessage(result.error);
                 setTimeSlot("");
                 const key = `${barberId}|${date}`;
-                fetchFreeSlots(barberId, date).then((slots) => setSlotsResult({ key, slots }));
+                fetchFreeSlots(barberId, date, serviceId).then((slots) => setSlotsResult({ key, slots }));
             }
         } catch (error) {
             console.error(error);
@@ -391,7 +392,7 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
                             </label>
                             <input id="email" type="email" name="email" placeholder="you@example.com" className={inputClass} />
                         </div>
-                        <div aria-hidden="true" className="absolute -left-[9999px]">
+                        <div aria-hidden="true" className="absolute left-[-9999px]">
                             <label htmlFor="website">Website</label>
                             <input type="text" id="website" name="website" tabIndex={-1} autoComplete="off" />
                         </div>

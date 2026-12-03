@@ -91,7 +91,7 @@ export default function Navbar() {
         </nav>
 
         <Link
-          href="/login"
+          href="/admin"
           onClick={close}
           className="mt-auto pt-8 text-center text-base font-bold underline underline-offset-4 sm:text-lg"
         >

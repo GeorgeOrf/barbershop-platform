@@ -24,15 +24,29 @@ export function generateSlots(open: string, close: string): string[] {
   return slots;
 }
 
-export function filterFreeSlots(slots: string[], takenDates: Date[]): string[] {
-  const taken = takenDates.map((date) => 
-  date.toLocaleTimeString("el-GR", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZone: "Europe/Athens",
-  })
-  );
+export function filterFreeSlots(
+  slots: string[],
+  appointments: { date: Date; durationMin: number }[],
+  durationMin: number,
+  close: string
+): string[] {
+  const busy = appointments.map((a) => {
+    const start = toMinutes(
+      a.date.toLocaleTimeString("sv-SE", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Europe/Athens",
+      })
+    );
+    return { start, end: start + a.durationMin };
+  });
 
-   return slots.filter((slot) => !taken.includes(slot));
+  return slots.filter((slot) => {
+    const start = toMinutes(slot);
+    const end = start + durationMin;
+
+    if (end > toMinutes(close)) return false;
+
+    return !busy.some((b) => start < b.end && end > b.start);
+  });
 }

@@ -15,11 +15,11 @@ async function AdminContent() {
         redirect("/admin/staff");
     }
 
-    return (
-        <>
-        
-        </>
-    );
+    if(barber.role === "OWNER") {
+        redirect("/admin/staff");
+    }
+
+    return null;
 }
 
 export default function Admin() {

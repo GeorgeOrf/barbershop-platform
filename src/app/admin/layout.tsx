@@ -16,8 +16,10 @@ async function AuthGate({ children }: { children: React.ReactNode }) {
         <>
             <nav className="sticky top-0 z-40 border-b border-white/15 bg-black text-white">
                 <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-                    <span className="truncate font-bold uppercase tracking-widest">
-                        {barber.name}
+                    <span className="truncate font-bold uppercase tracking-widest flex gap-4">
+                        <Link href="/" className="text-gray-400 hover:text-white cursor-pointer">Back to site</Link> 
+                        <span>| </span>
+                        <span>Logged in as {barber.name} ({barber.role})</span>
                     </span>
 
                     <div className="flex items-center gap-2">
