@@ -57,7 +57,7 @@ export async function createBooking(serviceId: number, barberId: number, date: s
     return { success: false as const, error: "Barber not found"};
   }
 
-  const freeSlots = await getAvailableSlots(barberId, date);
+  const freeSlots = await getAvailableSlots(barberId, date, service.durationMin);
 
   if(!freeSlots.includes(timeSlot)) {
     return { success: false as const, error: "Slot no longer available"};

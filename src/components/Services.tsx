@@ -12,7 +12,7 @@ export default async function Services() {
         {services.map((service) => (
           <Reveal delay={0.4}
           key={service.id}
-          className="rounded-lg border border-white/20 p-8 transition hover:border-primary">
+          className="rounded-lg border border-white/20 p-8 transition hover:border-primary text-left">
             <div className="flex items-baseline justify-between gap-8">
               <h3 className="text-xl font-semibold">{service.name}</h3>
               <span className="text-xl font-bold text-primary">{service.price.toString()}</span>

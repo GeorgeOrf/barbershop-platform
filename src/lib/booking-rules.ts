@@ -12,7 +12,6 @@ export async function validateBooking(
         name: string;
         phone: string;
         email?: string;
-        durationMin: number;
     },
     options: { isStaff?: boolean } = {},
 ) {
@@ -33,7 +32,6 @@ export async function validateBooking(
         !booking.barberId ||
         !booking.date ||
         !booking.timeSlot ||
-        !booking.durationMin ||
         !cleanName ||
         !cleanPhone
     ) {
@@ -78,7 +76,7 @@ export async function validateBooking(
         return { ok: false as const, error: "Barber not available." };
     }
 
-    const slots = await getAvailableSlots(booking.barberId, booking.date, booking.durationMin);
+    const slots = await getAvailableSlots(booking.barberId, booking.date, service.durationMin);
     if (!slots.includes(booking.timeSlot)) {
         return { ok: false as const, error: "Slot no longer available." };
     }
@@ -107,7 +105,7 @@ export async function validateBooking(
             email: cleanEmail,
             service,
             barber,
-            durationMin: booking.durationMin,
+            durationMin: service.durationMin,
         },
     };
 }

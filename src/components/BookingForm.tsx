@@ -32,7 +32,6 @@ type BookingFormProps = {
     barbers: Barber[];
     closedWeekdays: number[];
     closedDays : ClosedDay[];
-    serviceId?: number;
     submitAction?: typeof createBooking;
 };
 
@@ -83,7 +82,7 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
 
     // The free slots always belong to one barber + day (the "key").
     // If the key doesn't match the current choice, the list is simply not shown.
-    const slotsKey = `${barberId}|${date}`;
+    const slotsKey = `${barberId}|${date}|${serviceId}`;
     const slotsReady = slotsResult !== null && slotsResult.key === slotsKey;
     const freeSlots = slotsReady ? slotsResult.slots : [];
     const slotsLoading = barberId !== 0 && date !== "" && !slotsReady;
@@ -114,7 +113,7 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
 
     useEffect(() => {
         if (barberId === 0 || !date) return;
-        const key = `${barberId}|${date}`;
+        const key = `${barberId}|${date}|${serviceId}`;
         fetchFreeSlots(barberId, date, serviceId).then((slots) => setSlotsResult({ key, slots }));
     }, [barberId, date, serviceId]);
 
@@ -137,6 +136,7 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
     function selectService(id: number) {
         setServiceId(id);
         setMessage("");
+        setTimeSlot("");
     }
 
     function selectBarber(id: number) {
@@ -196,7 +196,7 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
                 setMessageOk(false);
                 setMessage(result.error);
                 setTimeSlot("");
-                const key = `${barberId}|${date}`;
+                const key = `${barberId}|${date}|${serviceId}`;
                 fetchFreeSlots(barberId, date, serviceId).then((slots) => setSlotsResult({ key, slots }));
             }
         } catch (error) {
@@ -392,7 +392,7 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
                             </label>
                             <input id="email" type="email" name="email" placeholder="you@example.com" className={inputClass} />
                         </div>
-                        <div aria-hidden="true" className="absolute left-[-9999px]">
+                        <div aria-hidden="true" className="absolute -left-[9999px]">
                             <label htmlFor="website">Website</label>
                             <input type="text" id="website" name="website" tabIndex={-1} autoComplete="off" />
                         </div>

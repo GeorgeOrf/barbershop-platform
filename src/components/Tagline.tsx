@@ -45,7 +45,7 @@ export default function Tagline() {
   const words = Array.from({ length: COPIES }, (_, i) => (
     <span
       key={i}
-      className="pr-[0.25em] text-[clamp(5rem,20vw,16rem)] font-black uppercase leading-none"
+      className="pr-[0.25em] text-[clamp(2rem,12vw,8rem)] font-black uppercase leading-none"
     >
       Barberholic
     </span>
