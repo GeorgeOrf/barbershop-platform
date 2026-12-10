@@ -4,6 +4,7 @@ import { prisma } from "../prisma";
 import { getCurrentBarber } from "../get-session";
 import { revalidatePath } from "next/cache";
 import { authAdmin } from "../auth-admin";
+import { updateTag } from "next/cache";
 
 function validateBarberInput(
     name: string,
@@ -75,6 +76,7 @@ export async function createBarber(name: string, email: string, password: string
                 role: "BARBER",
             },
         });
+        updateTag("barbers");
     } catch(error) {
         console.error(error);
         await prisma.user.delete({
@@ -82,7 +84,7 @@ export async function createBarber(name: string, email: string, password: string
         });
         return { ok: false, error: "Could not create barber." };
     }
-
+    revalidatePath("/");
     revalidatePath("/admin", "layout");
     return { ok: true };
 }
@@ -116,11 +118,12 @@ export async function setBarberActive(barberId: number, active: boolean){
             where: { id: barberId },
             data: { active },
         });
+        updateTag("barbers");
     } catch (error) {
         console.error(error);
         return { ok: false, error: "Could not update the barber."};
     }
-
+    revalidatePath("/");
     revalidatePath("/admin", "layout");
     return { ok: true };
 }
@@ -165,6 +168,7 @@ export async function deleteBarber(barberId: number) {
             });
         }
     });
+    updateTag("barbers");
 } catch (error) {
     const code = (error as { code?: string }).code;
 
@@ -181,7 +185,7 @@ export async function deleteBarber(barberId: number) {
     console.error(error);
     return { ok: false, error: "Could not delete barber." };
 }
-
+    revalidatePath("/");
     revalidatePath("/admin", "layout");
     return { ok: true };
 }

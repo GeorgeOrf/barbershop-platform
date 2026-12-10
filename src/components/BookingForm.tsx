@@ -1,5 +1,4 @@
-
-"use client"
+"use client";
 
 import { fetchFreeSlots } from "@/lib/actions/fetchFreeSlots";
 import { getMonthDays, toDateString } from "@/lib/calendar";
@@ -25,13 +24,13 @@ type ClosedDay = {
     startDate: string;
     endDate: string | null;
     barberId: number | null;
-}
+};
 
 type BookingFormProps = {
     services: Service[];
     barbers: Barber[];
     closedWeekdays: number[];
-    closedDays : ClosedDay[];
+    closedDays: ClosedDay[];
     submitAction?: typeof createBooking;
 };
 
@@ -45,7 +44,15 @@ function addDays(dateText: string, days: number): string {
     return d.toISOString().slice(0, 10);
 }
 
-function Step({ number, title, children }: { number: number; title: string; children: React.ReactNode }) {
+function Step({
+    number,
+    title,
+    children,
+}: {
+    number: number;
+    title: string;
+    children: React.ReactNode;
+}) {
     return (
         <section className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5 sm:p-6">
             <h2 className="mb-4 flex items-center gap-3 text-lg font-semibold">
@@ -62,14 +69,24 @@ function Step({ number, title, children }: { number: number; title: string; chil
 const inputClass =
     "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 outline-none transition focus:border-black focus:ring-2 focus:ring-black/10";
 
-export default function BookingForm({ services, barbers, closedWeekdays, closedDays, submitAction = createBooking }: BookingFormProps) {
-
-    const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Athens" });
+export default function BookingForm({
+    services,
+    barbers,
+    closedWeekdays,
+    closedDays,
+    submitAction = createBooking,
+}: BookingFormProps) {
+    const today = new Date().toLocaleDateString("sv-SE", {
+        timeZone: "Europe/Athens",
+    });
     const maxDate = addDays(today, MAX_DAYS_AHEAD);
     const todayYear = Number(today.slice(0, 4));
     const todayMonth = Number(today.slice(5, 7));
 
-    const [slotsResult, setSlotsResult] = useState<{ key: string; slots: string[] } | null>(null);
+    const [slotsResult, setSlotsResult] = useState<{
+        key: string;
+        slots: string[];
+    } | null>(null);
     const [barberId, setBarberId] = useState(0);
     const [serviceId, setServiceId] = useState(0);
     const [date, setDate] = useState("");
@@ -90,13 +107,18 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
     const monthDays = getMonthDays(view.year, view.month, today, closedWeekdays);
     const leadingBlanks = monthDays[0].dayOfWeek - 1;
 
-    const monthLabel = new Date(Date.UTC(view.year, view.month - 1, 1)).toLocaleDateString("en-GB", {
+    const monthLabel = new Date(
+        Date.UTC(view.year, view.month - 1, 1),
+    ).toLocaleDateString("en-GB", {
         month: "long",
         year: "numeric",
         timeZone: "UTC",
     });
 
-    const next = view.month === 12 ? { year: view.year + 1, month: 1 } : { year: view.year, month: view.month + 1 };
+    const next =
+        view.month === 12
+            ? { year: view.year + 1, month: 1 }
+            : { year: view.year, month: view.month + 1 };
     const canGoPrev = view.year * 12 + view.month > todayYear * 12 + todayMonth;
     const canGoNext = toDateString(next.year, next.month, 1) <= maxDate;
 
@@ -104,25 +126,27 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
     const selectedBarber = barbers.find((barber) => barber.id === barberId);
     const dateLabel = date
         ? new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              timeZone: "UTC",
-          })
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            timeZone: "UTC",
+        })
         : null;
 
     useEffect(() => {
         if (barberId === 0 || !date) return;
         const key = `${barberId}|${date}|${serviceId}`;
-        fetchFreeSlots(barberId, date, serviceId).then((slots) => setSlotsResult({ key, slots }));
+        fetchFreeSlots(barberId, date, serviceId).then((slots) =>
+            setSlotsResult({ key, slots }),
+        );
     }, [barberId, date, serviceId]);
 
     function isDayClosed(day: string, forBarberId: number) {
         return closedDays.some(
-            (closed) => 
-            (closed.barberId === null || closed.barberId === forBarberId) &&
-            closed.startDate <= day &&
-            (closed.endDate ?? closed.startDate) >= day
+            (closed) =>
+                (closed.barberId === null || closed.barberId === forBarberId) &&
+                closed.startDate <= day &&
+                (closed.endDate ?? closed.startDate) >= day,
         );
     }
 
@@ -143,7 +167,7 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
         if (id !== barberId) {
             setBarberId(id);
             setTimeSlot("");
-            if(date && !isDayClosed(date, id)) setDate("");
+            if (date && !isDayClosed(date, id)) setDate("");
         }
         setMessage("");
     }
@@ -176,13 +200,22 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
         const name = String(formData.get("name"));
         const email = String(formData.get("email"));
         const phone = String(formData.get("phone"));
-        const honeyPot = String(formData.get("website") ?? "");
+        const honeyPot = String(formData.get("hp_ref") ?? "");
 
         setMessage("");
         setIsSubmitting(true);
 
         try {
-            const result = await submitAction(serviceId, barberId, date, timeSlot, name, phone, email, honeyPot);
+            const result = await submitAction(
+                serviceId,
+                barberId,
+                date,
+                timeSlot,
+                name,
+                phone,
+                email,
+                honeyPot,
+            );
             if (result.success) {
                 setMessageOk(true);
                 setMessage("Booking confirmed! See you soon.");
@@ -197,7 +230,9 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
                 setMessage(result.error);
                 setTimeSlot("");
                 const key = `${barberId}|${date}|${serviceId}`;
-                fetchFreeSlots(barberId, date, serviceId).then((slots) => setSlotsResult({ key, slots }));
+                fetchFreeSlots(barberId, date, serviceId).then((slots) =>
+                    setSlotsResult({ key, slots }),
+                );
             }
         } catch (error) {
             console.error(error);
@@ -214,7 +249,6 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
             className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 text-neutral-900 lg:grid-cols-[1fr_22rem]"
         >
             <div className="flex flex-col gap-6">
-
                 <Step number={1} title="Διάλεξε υπηρεσία">
                     <div className="grid gap-3 sm:grid-cols-2">
                         {services.map((service) => {
@@ -225,19 +259,22 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
                                     key={service.id}
                                     aria-pressed={selected}
                                     onClick={() => selectService(service.id)}
-                                    className={`flex items-center justify-between gap-3 rounded-xl p-4 text-left ring-1 transition ${
-                                        selected
+                                    className={`flex items-center justify-between gap-3 rounded-xl p-4 text-left ring-1 transition ${selected
                                             ? "bg-black text-white ring-black"
                                             : "bg-white ring-neutral-300 hover:ring-black"
-                                    }`}
+                                        }`}
                                 >
                                     <span>
                                         <span className="block font-medium">{service.name}</span>
-                                        <span className={`block text-sm ${selected ? "text-neutral-300" : "text-neutral-500"}`}>
+                                        <span
+                                            className={`block text-sm ${selected ? "text-neutral-300" : "text-neutral-500"}`}
+                                        >
                                             {service.durationMin} λεπτά
                                         </span>
                                     </span>
-                                    <span className="text-lg font-semibold">{service.price.toFixed(2)}€</span>
+                                    <span className="text-lg font-semibold">
+                                        {service.price.toFixed(2)}€
+                                    </span>
                                 </button>
                             );
                         })}
@@ -254,11 +291,10 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
                                     key={barber.id}
                                     aria-pressed={selected}
                                     onClick={() => selectBarber(barber.id)}
-                                    className={`flex items-center gap-4 rounded-xl p-4 text-left ring-1 transition ${
-                                        selected
+                                    className={`flex items-center gap-4 rounded-xl p-4 text-left ring-1 transition ${selected
                                             ? "bg-black text-white ring-black"
                                             : "bg-white ring-neutral-300 hover:ring-black"
-                                    }`}
+                                        }`}
                                 >
                                     {barber.photo ? (
                                         // eslint-disable-next-line @next/next/no-img-element
@@ -269,9 +305,10 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
                                         />
                                     ) : (
                                         <span
-                                            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-semibold ${
-                                                selected ? "bg-white text-black" : "bg-neutral-200 text-neutral-700"
-                                            }`}
+                                            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-lg font-semibold ${selected
+                                                    ? "bg-white text-black"
+                                                    : "bg-neutral-200 text-neutral-700"
+                                                }`}
                                         >
                                             {barber.name.charAt(0)}
                                         </span>
@@ -309,7 +346,10 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
 
                         <div className="grid grid-cols-7 gap-1 text-center">
                             {WEEKDAYS.map((weekday) => (
-                                <span key={weekday} className="py-1 text-xs font-medium uppercase text-neutral-500">
+                                <span
+                                    key={weekday}
+                                    className="py-1 text-xs font-medium uppercase text-neutral-500"
+                                >
                                     {weekday}
                                 </span>
                             ))}
@@ -319,7 +359,10 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
                             ))}
 
                             {monthDays.map((day) => {
-                                const available = day.selectable && day.date <= maxDate && !isDayClosed(day.date, barberId);
+                                const available =
+                                    day.selectable &&
+                                    day.date <= maxDate &&
+                                    !isDayClosed(day.date, barberId);
                                 const selected = day.date === date;
                                 const isToday = day.date === today;
                                 return (
@@ -329,13 +372,12 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
                                         disabled={!available}
                                         aria-pressed={selected}
                                         onClick={() => selectDate(day.date)}
-                                        className={`aspect-square rounded-lg text-sm transition ${
-                                            selected
+                                        className={`aspect-square rounded-lg text-sm transition ${selected
                                                 ? "bg-black font-semibold text-white"
                                                 : available
-                                                  ? "hover:bg-neutral-100"
-                                                  : "cursor-not-allowed text-neutral-300 line-through"
-                                        } ${isToday && !selected ? "ring-1 ring-black" : ""}`}
+                                                    ? "hover:bg-neutral-100"
+                                                    : "cursor-not-allowed text-neutral-300 line-through"
+                                            } ${isToday && !selected ? "ring-1 ring-black" : ""}`}
                                     >
                                         {Number(day.date.slice(8, 10))}
                                     </button>
@@ -347,7 +389,9 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
 
                 <Step number={4} title="Διάλεξε ώρα">
                     {barberId === 0 || !date ? (
-                        <p className="text-neutral-500">Choose a barber and a day to see the free times.</p>
+                        <p className="text-neutral-500">
+                            Choose a barber and a day to see the free times.
+                        </p>
                     ) : slotsLoading ? (
                         <p className="text-neutral-500">Loading free times...</p>
                     ) : freeSlots.length === 0 ? (
@@ -360,11 +404,10 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
                                     key={slot}
                                     aria-pressed={slot === timeSlot}
                                     onClick={() => setTimeSlot(slot)}
-                                    className={`rounded-lg py-2.5 text-sm font-medium ring-1 transition ${
-                                        slot === timeSlot
+                                    className={`rounded-lg py-2.5 text-sm font-medium ring-1 transition ${slot === timeSlot
                                             ? "bg-black text-white ring-black"
                                             : "bg-white ring-neutral-300 hover:ring-black"
-                                    }`}
+                                        }`}
                                 >
                                     {slot}
                                 </button>
@@ -374,27 +417,66 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
                 </Step>
 
                 <Step number={5} title="Τα στοιχεία σου">
-                    <p className="text-sm text-gray-500">Χρειαζόμαστε τα στοιχεία σου για λόγους επικοινωνίας και καλύτερης εξυπηρέτησης.</p>
+                    <p className="text-sm text-gray-500">
+                        Χρειαζόμαστε τα στοιχεία σου για λόγους επικοινωνίας και καλύτερης
+                        εξυπηρέτησης.
+                    </p>
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="flex flex-col gap-1.5 sm:col-span-2">
-                            <label htmlFor="name" className="text-sm font-medium">Όνομα</label>
-                            <input id="name" type="text" name="name" placeholder="Your name" required className={inputClass} />
+                            <label htmlFor="name" className="text-sm font-medium">
+                                Όνομα
+                            </label>
+                            <input
+                                id="name"
+                                type="text"
+                                name="name"
+                                placeholder="Your name"
+                                required
+                                className={inputClass}
+                            />
                         </div>
                         <div className="flex flex-col gap-1.5">
-                            <label htmlFor="phone" className="text-sm font-medium">Τηλέφωνο Επικοινωνίας</label>
-                            <input id="phone" type="tel" name="phone" placeholder="69XXXXXXXX" required className={inputClass}
-                            inputMode="tel" pattern="[0-9+\s\-]{10,18}" title="Enter a valid phone number"
+                            <label htmlFor="phone" className="text-sm font-medium">
+                                Τηλέφωνο Επικοινωνίας
+                            </label>
+                            <input
+                                id="phone"
+                                type="tel"
+                                name="phone"
+                                placeholder="69XXXXXXXX"
+                                required
+                                className={inputClass}
+                                inputMode="tel"
+                                pattern="[0-9+\s\-]{10,18}"
+                                title="Enter a valid phone number"
                             />
                         </div>
                         <div className="flex flex-col gap-1.5">
                             <label htmlFor="email" className="text-sm font-medium">
-                                Email <span className="font-normal text-neutral-500">(Προαιρετικό)</span>
+                                Email{" "}
+                                <span className="font-normal text-neutral-500">
+                                    (Προαιρετικό)
+                                </span>
                             </label>
-                            <input id="email" type="email" name="email" placeholder="you@example.com" className={inputClass} />
+                            <input
+                                id="email"
+                                type="email"
+                                name="email"
+                                placeholder="you@example.com"
+                                className={inputClass}
+                            />
                         </div>
-                        <div aria-hidden="true" className="absolute -left-[9999px]">
-                            <label htmlFor="website">Website</label>
-                            <input type="text" id="website" name="website" tabIndex={-1} autoComplete="off" />
+                        <div
+                            aria-hidden="true"
+                            className="absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+                        >
+                            <input
+                                type="text"
+                                id="hp_ref"
+                                name="hp_ref"
+                                tabIndex={-1}
+                                autoComplete="off"
+                            />
                         </div>
                     </div>
                 </Step>
@@ -407,11 +489,15 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
                     <dl className="flex flex-col gap-3 text-sm">
                         <div className="flex justify-between gap-4">
                             <dt className="text-neutral-400">Υπηρεσία</dt>
-                            <dd className="text-right">{selectedService ? selectedService.name : "—"}</dd>
+                            <dd className="text-right">
+                                {selectedService ? selectedService.name : "—"}
+                            </dd>
                         </div>
                         <div className="flex justify-between gap-4">
                             <dt className="text-neutral-400">Barber</dt>
-                            <dd className="text-right">{selectedBarber ? selectedBarber.name : "—"}</dd>
+                            <dd className="text-right">
+                                {selectedBarber ? selectedBarber.name : "—"}
+                            </dd>
                         </div>
                         <div className="flex justify-between gap-4">
                             <dt className="text-neutral-400">Ημέρα</dt>
@@ -439,7 +525,10 @@ export default function BookingForm({ services, barbers, closedWeekdays, closedD
                     </button>
 
                     {message && (
-                        <p role="status" className={`text-sm ${messageOk ? "text-emerald-300" : "text-red-300"}`}>
+                        <p
+                            role="status"
+                            className={`text-sm ${messageOk ? "text-emerald-300" : "text-red-300"}`}
+                        >
                             {message}
                         </p>
                     )}

@@ -19,14 +19,14 @@ export default function AboutUs() {
                 Στο Barberholic, προσφέρουμε επαγγελματικές υπηρεσίες κουρέματος και περιποίησης γενειάδας. Η ομάδα μας αποτελείται από έμπειρους και ταλαντούχους κουρείς που είναι αφοσιωμένοι στην τέχνη τους. Χρησιμοποιούμε μόνο τα καλύτερα προϊόντα και εργαλεία για να εξασφαλίσουμε ότι κάθε πελάτης φεύγει από το κατάστημά μας με ένα χαμόγελο και ένα τέλειο look.
             </Reveal>
 
-            <Reveal className="mt-14 grid divide-y divide-black/10 border-y border-black/10 md:grid-cols-3 md:divide-x md:divide-y-0">
-                {HIGHLIGHTS.map((item) => (
-                    <div key={item.title} className="px-6 py-8">
+            <div className="mt-14 grid divide-y divide-black/10 border-y border-black/10 md:grid-cols-3 md:divide-x md:divide-y-0">
+                {HIGHLIGHTS.map((item, i) => (
+                    <Reveal key={item.title} delay={i * 0.15} className="px-6 py-8">
                         <h3 className="font-bold uppercase tracking-widest">{item.title}</h3>
                         <p className="mt-2 text-black/60">{item.text}</p>
-                    </div>
+                    </Reveal>
                 ))}
-            </Reveal>
+            </div>
         </section>
     );
 }

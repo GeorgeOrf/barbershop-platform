@@ -6,8 +6,8 @@ import { useEffect, useState } from "react";
 
 const links = [
   { href: "/#services", label: "Υπηρεσιες" },
+  { href: "/#about", label: "Σχετικα με εμας" },
   { href: "/#barbers", label: "Barbers" },
-  { href: "/#aboutus", label: "Σχετικα με εμας" },
   { href: "/#hours", label: "Ωραριο" },
 ];
 

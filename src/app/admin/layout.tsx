@@ -15,24 +15,29 @@ async function AuthGate({ children }: { children: React.ReactNode }) {
     return (
         <>
             <nav className="sticky top-0 z-40 border-b border-white/15 bg-black text-white">
-                <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-                    <span className="truncate font-bold uppercase tracking-widest flex gap-4">
-                        <Link href="/" className="text-gray-400 hover:text-white cursor-pointer">Back to site</Link> 
-                        <span>| </span>
-                        <span>Logged in as {barber.name} ({barber.role})</span>
-                    </span>
+                <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold uppercase tracking-widest">
+                        <Link href="/" className="whitespace-nowrap text-gray-400 hover:text-white cursor-pointer">
+                            Back to site
+                        </Link>
+                        <span>|</span>
+                        <span className="min-w-0 truncate">
+                            <span className="hidden sm:inline">Logged in as </span>
+                            {barber.name} ({barber.role})
+                        </span>
+                    </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                         <Link
                             href="/admin/staff"
-                            className="px-2 py-2 text-sm hover:underline"
+                            className="inline-flex h-10 items-center whitespace-nowrap px-2 text-sm hover:underline"
                         >
                             My bookings
                         </Link>
 
                         <Link
                             href="/admin/bookings/new"
-                            className="bg-white px-3 py-2 text-sm font-semibold text-black hover:bg-white/80"
+                            className="inline-flex h-10 items-center whitespace-nowrap bg-white px-3 text-sm font-semibold text-black hover:bg-white/80"
                         >
                             <span className="sm:hidden">+ Book</span>
                             <span className="hidden sm:inline">Create booking</span>

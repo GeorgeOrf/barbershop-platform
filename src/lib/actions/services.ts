@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getCurrentBarber } from "../get-session";
 import { prisma } from "../prisma";
+import { updateTag } from "next/cache";
 
 function validateServiceInput(
     name: string,
@@ -55,12 +56,12 @@ export async function createService(name: string, description: string, price: nu
     await prisma.service.create({
         data: parsed.data,
     });
-
+    updateTag("services");
     } catch (error) {
        console.error(error);
        return { ok: false, error: "Could not create the service." }  
     }
-
+    revalidatePath("/");
     revalidatePath("/admin", "layout");
     return {ok: true};
 
@@ -91,12 +92,12 @@ export async function editService(serviceId: number, name: string, description: 
         where: { id: serviceId},
         data: parsed.data,
     });
-
+    updateTag("services");
     } catch (error) {
        console.error(error);
        return { ok: false, error: "Could not update the service." }  
     }
-
+    revalidatePath("/");
     revalidatePath("/admin", "layout");
     return {ok: true};
 }
@@ -119,11 +120,12 @@ export async function setServiceActive(serviceId: number, active: boolean) {
             where: { id: serviceId },
             data: { active },
         });
+        updateTag("services");
     } catch (error) {
         console.error(error);
         return { ok: false, error: "Could not update the service." };
     }
-
+    revalidatePath("/");
     revalidatePath("/admin", "layout");
     return { ok: true };
 }
@@ -159,7 +161,7 @@ export async function deleteService(serviceId: number) {
     console.error(error);
     return { ok: false, error: "Could not delete the service." };
 }
-
+    revalidatePath("/");
     revalidatePath("/admin", "layout");
     return { ok: true };
 }

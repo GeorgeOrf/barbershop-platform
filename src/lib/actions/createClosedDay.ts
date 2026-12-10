@@ -78,7 +78,7 @@ export async function createClosedDay(
             ...(barberId !== null ? { barberId } : {}),
         },
     });
-
+    revalidatePath("/");
     revalidatePath("/admin", "layout");
     return {ok: true, affected};
 }
@@ -102,7 +102,7 @@ export async function deleteClosedDay(closedDayId: number) {
         console.error(error);
         return { ok: false, error: "Could not delete the closed day." };
     }
-
+    revalidatePath("/");
     revalidatePath("/admin", "layout");
     return { ok: true };
 }

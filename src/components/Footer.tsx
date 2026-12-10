@@ -1,6 +1,5 @@
 import Image from "next/image";
 
-// Replace these with your values from shop.config.ts
 const shop = {
   name: "Barberholic",
   tagline: "Κούρεμα με στυλ και χαρακτήρα.",
@@ -21,12 +20,15 @@ async function getYear() {
 export default async function Footer() {
   const year = await getYear();
 
-  return (
-    <footer className="relative isolate overflow-hidden bg-black text-white">
-      <Image src="/footer.jpg" alt="" fill sizes="100vw" className="-z-10 object-cover" />
-      <div className="absolute inset-0 -z-10 bg-black/75" />
+return (
+    <footer className="relative overflow-hidden bg-black text-white">
+      {/* Barber pole stripe */}
+      <div className="h-2 w-full bg-[repeating-linear-gradient(-45deg,var(--color-primary)_0_12px,#fff_12px_24px)]" />
 
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-10 px-6 py-16 text-center sm:py-24">
+      {/* Faint glow */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.08),transparent_60%)]" />
+
+      <div className="relative mx-auto flex max-w-6xl flex-col items-center gap-10 px-6 py-16 text-center sm:py-24">
         <div>
           <h2 className="text-[clamp(2.5rem,10vw,6rem)] font-black uppercase leading-none">
             {shop.name}
@@ -69,7 +71,7 @@ export default async function Footer() {
         </div>
       </div>
 
-      <div className="flex flex-col items-center gap-2 border-t border-white/20 px-6 py-5 text-sm text-white/70 sm:flex-row sm:justify-between">
+      <div className="relative flex flex-col items-center gap-2 border-t border-white/20 px-6 py-5 text-sm text-white/70 sm:flex-row sm:justify-between">
         <p>
           © {year} {shop.name}. Με επιφύλαξη παντός δικαιώματος.
         </p>

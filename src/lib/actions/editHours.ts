@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { getCurrentBarber } from "../get-session"
 import { prisma } from "../prisma"
+import { updateTag } from "next/cache";
 
 export async function editHours(dayOfWeek: number, open: string | null, close: string | null){
     const current = await getCurrentBarber();
@@ -38,11 +39,12 @@ export async function editHours(dayOfWeek: number, open: string | null, close: s
             data: {open: newOpen, close: newClose},
             where:  {dayOfWeek},
         });
+        updateTag("hours");
     } catch(error){
         console.error(error);
         return {ok: false, error: "Could not update the hours."};
     }
-
+    revalidatePath("/");
     revalidatePath("/admin", "layout");
     return {ok: true};
 }

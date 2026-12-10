@@ -19,19 +19,19 @@ export default function OwnerMenu() {
                 type="button"
                 onClick={() => setOpen((o) => !o)}
                 aria-expanded={open}
-                className="border border-white/30 px-3 py-2 text-sm hover:bg-white hover:text-black cursor-pointer"
+                className="inline-flex h-10 items-center justify-center whitespace-nowrap border border-white/30 px-4 text-sm hover:bg-white hover:text-black cursor-pointer"
             >
                 Menu
             </button>
 
             {open && (
-                <ul className="absolute right-0 mt-2 w-48 overflow-hidden rounded-lg border border-white/30 bg-black text-white shadow-lg cursor-pointer">
+                <ul className="absolute right-0 z-50 mt-2 w-48 max-w-[calc(100vw-2rem)] divide-y divide-white/10 overflow-hidden rounded-lg border border-white/30 bg-black text-white shadow-lg">
                     {links.map((l) => (
                         <li key={l.href}>
                             <Link
                                 href={l.href}
                                 onClick={() => setOpen(false)}
-                                className="block px-4 py-3 text-sm font-medium hover:bg-white hover:text-black"
+                                className="flex h-12 items-center whitespace-nowrap px-4 text-sm font-medium hover:bg-white hover:text-black cursor-pointer"
                             >
                                 {l.label}
                             </Link>
