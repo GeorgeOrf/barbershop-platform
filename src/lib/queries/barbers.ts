@@ -7,7 +7,7 @@ export async function fetchBarbers() {
     cacheLife("hours");
     const barbers = await prisma.barber.findMany({
         where: { active: true },
-        select: { id: true, name: true, role: true, photo: true },
+        select: { id: true, name: true, role: true, photo: true, },
         orderBy: { role: "asc" },
     });
     return barbers;

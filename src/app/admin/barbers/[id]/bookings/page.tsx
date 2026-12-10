@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentBarber } from "@/lib/get-session";
 import { resolveDay } from "@/lib/day";
 import BookingsView from "@/components/admin/BookingsView";
+import { prisma } from "@/lib/prisma";
 
 async function BookingsContent({
     params,
@@ -26,7 +27,20 @@ async function BookingsContent({
 
     const { date } = await searchParams;
 
-    return <BookingsView barberId={barberId} day={resolveDay(date)} />;
+    const barber = await prisma.barber.findUnique({
+        where: { id: barberId },
+        select: { name: true },
+    });
+    if(!barber) notFound();
+
+    return (
+        <div className="space-y-4">
+            <p className="text-sm font-semibold uppercase tracking-widest text-white/60">
+                Viewing {barber.name} bookings.
+            </p>
+            <BookingsView barberId={barberId} day={resolveDay(date)} />
+        </div>
+    );
 }
 
 export default function BarberBookingsPage({

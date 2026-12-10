@@ -38,6 +38,7 @@ model Barber {
   role         Roles         @default(BARBER)
   photo        String?
   active       Boolean       @default(true)
+  isDev        Boolean       @default(false)
   appointments Appointment[]
   closedDays   ClosedDay[]
   user         User?         @relation(fields: [userId], references: [id], onDelete: SetNull)

@@ -7,19 +7,18 @@ import { getAllBarbers } from "@/lib/queries/barbers";
 import ToggleBarberActive from "@/components/admin/ToggleBarberActive";
 import DeleteBarber from "@/components/admin/DeleteBarber";
 
-function BarbersRow({ barber }: { barber: { id: number; name: string; active: boolean } }) {
+function BarbersRow({ barber }: { barber: { id: number; name: string; active: boolean; role: string } }) {
     return (
         <li className="flex flex-col gap-3 rounded-lg border border-white/25 bg-white/5 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <Link
-                href={`/admin/barbers/${barber.id}/bookings`}
-                className="font-semibold hover:underline"
-            >
+            <Link href={`/admin/barbers/${barber.id}/bookings`} className="font-semibold hover:underline">
                 {barber.name}
             </Link>
-            <div className="flex flex-wrap gap-2">
-                <ToggleBarberActive barberId={barber.id} active={barber.active} />
-                {!barber.active && <DeleteBarber barberId={barber.id} />}
-            </div>
+            {barber.role !== "OWNER" && (
+                <div className="flex flex-wrap gap-2">
+                    <ToggleBarberActive barberId={barber.id} active={barber.active} />
+                    {!barber.active && <DeleteBarber barberId={barber.id} />}
+                </div>
+            )}
         </li>
     );
 }
@@ -32,7 +31,9 @@ async function BarbersContent() {
 
     const barbers = await getAllBarbers();
 
-    const staff = barbers.filter((b) => (b.role !== "OWNER"));
+    const staff = barbers.filter(
+    (b) => !b.isDev && (b.role !== "OWNER" || current.isDev)
+    );
 
     const activeStaff = staff.filter((b) => b.active);
     const inactiveStaff = staff.filter((b) => !b.active);
