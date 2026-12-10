@@ -12,6 +12,15 @@ datasource db {
   provider = "postgresql"
 }
 
+model RateLimit {
+  id          String @id
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rateLimit")
+}
+
 model Service {
   id           Int           @id @default(autoincrement())
   name         String        @unique

@@ -11,6 +11,10 @@ export const auth = betterAuth({
     enabled: true,
     disableSignUp: true,
   },
+  rateLimit: {
+    enabled: true,
+    storage: "database",
+  },
   plugins: [
     nextCookies(),
   ]
