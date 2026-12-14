@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 const shop = {
   name: "Barberholic",
@@ -72,9 +73,14 @@ return (
       </div>
 
       <div className="relative flex flex-col items-center gap-2 border-t border-white/20 px-6 py-5 text-sm text-white/70 sm:flex-row sm:justify-between">
-        <p>
+        <p className="flex gap-2 flex-col items-center text-center md:flex-row">
           © {year} {shop.name}. Με επιφύλαξη παντός δικαιώματος.
+          <span className="hidden md:block">|</span>
+          <Link href={"/terms"}>Terms</Link>
+          <span className="hidden md:block">|</span>
+          <Link href={"/terms"}>Privacy</Link>
         </p>
+
         <p>
           Developed by:{" "}
           <a

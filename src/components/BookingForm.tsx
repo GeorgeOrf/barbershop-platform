@@ -4,6 +4,7 @@ import { fetchFreeSlots } from "@/lib/actions/fetchFreeSlots";
 import { getMonthDays, toDateString } from "@/lib/calendar";
 import { useState, useEffect } from "react";
 import { createBooking } from "@/lib/actions/booking";
+import Link from "next/link";
 
 type Service = {
     id: number;
@@ -478,6 +479,16 @@ export default function BookingForm({
                                 autoComplete="off"
                             />
                         </div>
+                        <p className="text-sm text-black/60">
+                        Για να ακυρώσεις το ραντεβού σου κάλεσε στο{" "}
+                        <a
+                            href="tel:+302312955747"
+                            className="font-medium text-black/80 underline underline-offset-2"
+                        >
+                            2312 955 747
+                        </a>{" "}
+                        έως 1 ώρα πριν από την ώρα του.
+                        </p>
                     </div>
                 </Step>
             </div>
@@ -523,6 +534,17 @@ export default function BookingForm({
                     >
                         {isSubmitting ? "Booking..." : "Book appointment"}
                     </button>
+                    <p className="text-xs text-white/60">
+                    Κλείνοντας ραντεβού αποδέχεστε τους{" "}
+                    <Link href="/terms" target="_blank" className="underline underline-offset-2">
+                        Όρους Χρήσης
+                    </Link>{" "}
+                    και επιβεβαιώνετε ότι έχετε διαβάσει την{" "}
+                    <Link href="/privacy" target="_blank" className="underline underline-offset-2">
+                        Πολιτική Απορρήτου
+                    </Link>
+                    .
+                    </p>
 
                     {message && (
                         <p
